@@ -1,0 +1,131 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: dark;
+}
+
+html, body, #root {
+  height: 100%;
+}
+
+body {
+  background: #08090B;
+  color: #F4F4EE;
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
+}
+
+* {
+  -webkit-tap-highlight-color: transparent;
+}
+
+::selection {
+  background: #BFFF3F;
+  color: #08090B;
+}
+
+@layer base {
+  h1, h2, h3, h4, h5, h6 {
+    letter-spacing: -0.02em;
+  }
+}
+
+@layer components {
+  .container-px {
+    @apply px-5 sm:px-8 lg:px-12;
+  }
+
+  .container-x {
+    @apply mx-auto w-full max-w-[1400px] container-px;
+  }
+
+  .display {
+    font-family: 'Bebas Neue', 'Inter', sans-serif;
+    letter-spacing: -0.01em;
+    line-height: 0.92;
+  }
+
+  .eyebrow {
+    @apply inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.18em] text-bone-300/70;
+  }
+
+  .eyebrow-dot {
+    @apply h-1.5 w-1.5 rounded-full bg-volt-300 shadow-[0_0_12px_rgba(191,255,63,0.8)];
+  }
+
+  .btn-primary {
+    @apply relative inline-flex items-center justify-center gap-2 rounded-full bg-volt-300 px-6 py-3.5 text-sm font-semibold text-ink-950 transition-all duration-200 hover:bg-volt-200 hover:shadow-glow-volt focus:outline-none focus:ring-2 focus:ring-volt-300/60 focus:ring-offset-2 focus:ring-offset-ink-950 disabled:cursor-not-allowed disabled:opacity-50;
+  }
+
+  .btn-secondary {
+    @apply relative inline-flex items-center justify-center gap-2 rounded-full border border-bone-100/15 bg-white/5 px-6 py-3.5 text-sm font-semibold text-bone-50 backdrop-blur transition-all duration-200 hover:border-bone-100/30 hover:bg-white/10 focus:outline-none focus:ring-2 focus:ring-bone-100/30;
+  }
+
+  .btn-ghost {
+    @apply inline-flex items-center justify-center gap-2 rounded-full border border-transparent px-5 py-2.5 text-sm font-medium text-bone-200 transition-colors hover:border-bone-100/15 hover:bg-white/5;
+  }
+
+  .card-surface {
+    @apply rounded-3xl border border-bone-100/10 bg-gradient-to-b from-ink-800/80 to-ink-900/90 shadow-card backdrop-blur;
+  }
+
+  .field-label {
+    @apply mb-1.5 block font-mono text-[11px] uppercase tracking-[0.16em] text-bone-300/70;
+  }
+
+  .field {
+    @apply block w-full rounded-xl border border-bone-100/10 bg-ink-900/60 px-4 py-3 text-sm text-bone-50 placeholder:text-bone-300/30 transition-colors focus:border-volt-300/60 focus:outline-none focus:ring-2 focus:ring-volt-300/20;
+  }
+
+  .chip {
+    @apply inline-flex items-center gap-1.5 rounded-full border border-bone-100/10 bg-white/5 px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.16em] text-bone-200;
+  }
+
+  .pill {
+    @apply inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-semibold;
+  }
+
+  .grid-noise::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.5'/%3E%3C/svg%3E");
+    opacity: 0.04;
+    mix-blend-mode: overlay;
+    pointer-events: none;
+  }
+
+  .scrollbar-thin::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+  .scrollbar-thin::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.08);
+    border-radius: 999px;
+  }
+  .scrollbar-thin::-webkit-scrollbar-thumb:hover {
+    background: rgba(255, 255, 255, 0.16);
+  }
+
+  .marquee-mask {
+    mask-image: linear-gradient(to right, transparent, black 8%, black 92%, transparent);
+  }
+}
+
+@layer utilities {
+  .text-balance {
+    text-wrap: balance;
+  }
+  .gradient-volt {
+    background: radial-gradient(circle at 30% 20%, rgba(191,255,63,0.18), transparent 60%),
+                radial-gradient(circle at 80% 0%, rgba(255,106,26,0.10), transparent 50%);
+  }
+  .ring-soft {
+    box-shadow: 0 0 0 1px rgba(255,255,255,0.06), 0 0 0 4px rgba(191,255,63,0.10);
+  }
+}

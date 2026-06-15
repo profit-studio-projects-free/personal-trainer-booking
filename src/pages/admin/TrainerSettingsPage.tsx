@@ -1,0 +1,235 @@
+import { useEffect, useState } from 'react'
+import {
+  Building2,
+  Clock4,
+  Loader2,
+  Mail,
+  MapPin,
+  Phone,
+  Save,
+  TimerReset,
+  User as UserIcon,
+} from 'lucide-react'
+import { supabase } from '../../lib/supabase'
+import type { TrainerSettings } from '../../types/database'
+import SectionHeader from '../../components/admin/SectionHeader'
+import { useToast } from '../../context/ToastProvider'
+
+export default function TrainerSettingsPage() {
+  const [settings, setSettings] = useState<TrainerSettings | null>(null)
+  const [loading, setLoading] = useState(true)
+  const [saving, setSaving] = useState(false)
+  const [form, setForm] = useState({
+    trainer_name: '',
+    trainer_email: '',
+    trainer_phone: '',
+    trainer_address: '',
+    slot_interval_minutes: '30',
+    booking_notice_hours: '4',
+  })
+  const { toast } = useToast()
+
+  useEffect(() => {
+    let mounted = true
+    supabase
+      .from('trainer_settings')
+      .select('*')
+      .limit(1)
+      .maybeSingle()
+      .then(({ data, error }) => {
+        if (!mounted) return
+        if (!error && data) {
+          const s = data as TrainerSettings
+          setSettings(s)
+          setForm({
+            trainer_name: s.trainer_name ?? '',
+            trainer_email: s.trainer_email ?? '',
+            trainer_phone: s.trainer_phone ?? '',
+            trainer_address: s.trainer_address ?? '',
+            slot_interval_minutes: String(s.slot_interval_minutes ?? 30),
+            booking_notice_hours: String(s.booking_notice_hours ?? 4),
+          })
+        }
+        setLoading(false)
+      })
+    return () => {
+      mounted = false
+    }
+  }, [])
+
+  const save = async () => {
+    setSaving(true)
+    const interval = parseInt(form.slot_interval_minutes, 10)
+    const notice = parseInt(form.booking_notice_hours, 10)
+    if (Number.isNaN(interval) || interval <= 0 || Number.isNaN(notice) || notice < 0) {
+      toast('Interval must be > 0 and notice must be ≥ 0', 'error')
+      setSaving(false)
+      return
+    }
+    const payload = {
+      trainer_name: form.trainer_name.trim(),
+      trainer_email: form.trainer_email.trim().toLowerCase(),
+      trainer_phone: form.trainer_phone.trim(),
+      trainer_address: form.trainer_address.trim(),
+      slot_interval_minutes: interval,
+      booking_notice_hours: notice,
+    }
+    let error
+    if (settings) {
+      ;({ error } = await supabase
+        .from('trainer_settings')
+        .update(payload)
+        .eq('id', settings.id))
+    } else {
+      const ins = await supabase.from('trainer_settings').insert(payload).select().single()
+      error = ins.error
+      if (!error && ins.data) setSettings(ins.data as TrainerSettings)
+    }
+    setSaving(false)
+    if (error) {
+      toast('Could not save settings', 'error')
+    } else {
+      toast('Settings saved', 'success')
+    }
+  }
+
+  if (loading) {
+    return (
+      <div className="grid place-items-center py-24">
+        <Loader2 className="animate-spin text-volt-300" size={26} />
+      </div>
+    )
+  }
+
+  const update = <K extends keyof typeof form>(k: K, v: string) => setForm({ ...form, [k]: v })
+
+  return (
+    <div>
+      <SectionHeader
+        title="Trainer settings"
+        description="Studio identity that shows on the public site, plus slot rules used by the booking calendar."
+        actions={
+          <button onClick={save} disabled={saving} className="btn-primary !text-[13px] !py-2.5 !px-4">
+            {saving ? (
+              <>
+                <Loader2 size={13} className="animate-spin" /> Saving
+              </>
+            ) : (
+              <>
+                <Save size={13} /> Save settings
+              </>
+            )}
+          </button>
+        }
+      />
+
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
+        <div className="rounded-2xl border border-bone-100/10 bg-ink-900/60 p-6">
+          <div className="font-mono text-[10px] uppercase tracking-[0.18em] text-bone-300/60">
+            Identity
+          </div>
+          <h3 className="mt-1 text-base font-bold text-bone-50">How clients see your studio</h3>
+
+          <div className="mt-5 space-y-4">
+            <Field label="Trainer / Studio name" icon={UserIcon}>
+              <input
+                value={form.trainer_name}
+                onChange={(e) => update('trainer_name', e.target.value)}
+                placeholder="FORGE — Personal Training"
+                className="field !pl-10"
+              />
+            </Field>
+            <Field label="Email" icon={Mail}>
+              <input
+                type="email"
+                value={form.trainer_email}
+                onChange={(e) => update('trainer_email', e.target.value)}
+                placeholder="hello@forgetraining.com"
+                className="field !pl-10"
+              />
+            </Field>
+            <Field label="Phone" icon={Phone}>
+              <input
+                type="tel"
+                value={form.trainer_phone}
+                onChange={(e) => update('trainer_phone', e.target.value)}
+                placeholder="+1 (415) 555-0142"
+                className="field !pl-10"
+              />
+            </Field>
+            <Field label="Studio address" icon={MapPin}>
+              <input
+                value={form.trainer_address}
+                onChange={(e) => update('trainer_address', e.target.value)}
+                placeholder="441 Bryant St, San Francisco, CA"
+                className="field !pl-10"
+              />
+            </Field>
+          </div>
+        </div>
+
+        <div className="rounded-2xl border border-bone-100/10 bg-ink-900/60 p-6">
+          <div className="font-mono text-[10px] uppercase tracking-[0.18em] text-bone-300/60">
+            Booking rules
+          </div>
+          <h3 className="mt-1 text-base font-bold text-bone-50">How the calendar generates slots</h3>
+
+          <div className="mt-5 space-y-4">
+            <Field label="Slot interval (minutes)" icon={TimerReset}>
+              <input
+                type="number"
+                min={5}
+                step={5}
+                value={form.slot_interval_minutes}
+                onChange={(e) => update('slot_interval_minutes', e.target.value)}
+                className="field !pl-10"
+              />
+            </Field>
+            <Field label="Booking notice (hours)" icon={Clock4}>
+              <input
+                type="number"
+                min={0}
+                value={form.booking_notice_hours}
+                onChange={(e) => update('booking_notice_hours', e.target.value)}
+                className="field !pl-10"
+              />
+            </Field>
+          </div>
+
+          <div className="mt-6 rounded-xl border border-bone-100/10 bg-white/[0.03] p-4">
+            <div className="flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.18em] text-bone-300/70">
+              <Building2 size={12} className="text-volt-300" /> Tip
+            </div>
+            <p className="mt-2 text-[12.5px] leading-relaxed text-bone-300/80">
+              Slot interval is how often a new start time is offered (e.g. 30 = every half hour).
+              Booking notice is the minimum lead time before the next bookable slot.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  )
+}
+
+function Field({
+  label,
+  icon: Icon,
+  children,
+}: {
+  label: string
+  icon: typeof UserIcon
+  children: React.ReactNode
+}) {
+  return (
+    <div>
+      <label className="field-label">{label}</label>
+      <div className="relative">
+        <Icon
+          size={14}
+          className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-bone-300/50"
+        />
+        {children}
+      </div>
+    </div>
+  )
+}
